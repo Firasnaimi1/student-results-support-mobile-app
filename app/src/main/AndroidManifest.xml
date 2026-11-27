@@ -5,6 +5,22 @@
         android:allowBackup="false"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.StudentResultsSupport" />
+        android:theme="@style/Theme.StudentResultsSupport">
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".RegisterActivity" android:exported="false" />
+        <activity android:name=".ResultsActivity" android:exported="false" />
+        <activity android:name=".SupportRequestActivity" android:exported="false" />
+        <activity android:name=".SupportScheduleActivity" android:exported="false" />
+        <activity android:name=".AddResultActivity" android:exported="false" />
+        <activity android:name=".ManageSupportActivity" android:exported="false" />
+    </application>
 
 </manifest>

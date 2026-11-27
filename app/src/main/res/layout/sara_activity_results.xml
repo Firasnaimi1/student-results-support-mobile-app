@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ============================================================
+    Fichier     : sara_activity_results.xml
+    Réalisé par : ANDOF Sara
+    Fonctionnalité : F2 (Consultation des résultats scolaires)
+    Activité associée : ResultsActivity
+    Utilisation : setContentView(R.layout.sara_activity_results);
+    ============================================================
+    Description :
+      L'étudiant consulte sa moyenne générale, sa progression
+      académique et ses notes par matière (liste).
+      Le bouton « Demander du soutien » ouvre SupportRequestActivity.
+
+    Identifiants (id) à utiliser dans ResultsActivity :
+      - tvAverage         : moyenne générale (ex. 14,5 / 20)
+      - progressAcademic  : barre de progression académique
+      - rvResults         : liste des notes par matière
+      - btnRequestSupport : bouton « Demander du soutien »
+
+    Item de la liste : sara_item_result.xml
+    (nécessite la dépendance androidx.recyclerview)
+-->
+
+<!-- Disposition verticale : en-tête, liste (qui prend la place restante), bouton -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_screen"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Titre de l'écran -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:text="@string/results_title"
+        android:textColor="@color/text_primary"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <!-- Carte de synthèse : moyenne générale + progression -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="@color/surface"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/stroke"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Libellé « Moyenne générale » -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/results_average_label"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <!-- Valeur de la moyenne (remplie depuis le code) -->
+            <TextView
+                android:id="@+id/tvAverage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/primary"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                tools:text="14,5 / 20" />
+
+            <!-- Libellé « Progression » -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/results_progress_label"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <!-- Barre de progression académique (0 à 100) -->
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progressAcademic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:max="100"
+                android:progress="72"
+                app:indicatorColor="@color/primary"
+                app:trackColor="@color/stroke"
+                app:trackCornerRadius="8dp"
+                app:trackThickness="10dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Titre de la section « Notes par matière » -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/results_subjects_title"
+        android:textColor="@color/text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Liste des notes : prend toute la hauteur disponible (weight = 1) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvResults"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/sara_item_result" />
+
+    <!-- Bouton vers la demande de soutien -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRequestSupport"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/btn_request_support"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="14dp" />
+
+</LinearLayout>

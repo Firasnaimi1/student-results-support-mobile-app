@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ============================================================
+    Fichier     : bilal_item_support.xml
+    Réalisé par : EL BAHRY Bilal
+    Fonctionnalité : F4 (Demande et suivi du soutien, étudiant)
+    Utilisé par : SupportScheduleActivity (RecyclerView rvSupportSchedule)
+    ============================================================
+    Description : une ligne = une demande de soutien avec sa
+      matière, son état et, si elle est acceptée, la date et l'heure
+      de la séance.
+
+    Identifiants (id) à utiliser dans l'adapter :
+      - tvSubject   : matière demandée
+      - cardStatus  : pastille d'état (la couleur de fond change selon l'état)
+      - tvStatus    : texte de l'état (En attente, Acceptée, Refusée)
+      - tvDateTime  : date et heure de la séance
+
+    Couleurs conseillées pour cardStatus / tvStatus :
+      En attente : warning_soft / warning_text
+      Acceptée   : success_soft / success
+      Refusée    : danger_soft  / danger
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/stroke"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Ligne du haut : matière à gauche, pastille d'état à droite -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvSubject"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Mathématiques" />
+
+            <!-- Pastille d'état (carte très arrondie) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/warning_soft"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/status_pending"
+                    android:textColor="@color/warning_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <!-- Date et heure de la séance (vide tant que la demande n'est pas acceptée) -->
+        <TextView
+            android:id="@+id/tvDateTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            tools:text="12/12/2026 à 16:00" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

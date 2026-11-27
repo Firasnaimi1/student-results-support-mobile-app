@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ============================================================
+    Fichier     : malak_activity_manage_support.xml
+    Réalisé par : NAIT HADDOU Malak
+    Fonctionnalité : F5 (Gestion des demandes de soutien, professeur)
+    Activité associée : ManageSupportActivity
+    Utilisation : setContentView(R.layout.malak_activity_manage_support);
+    ============================================================
+    Description :
+      Le professeur consulte la liste des demandes de soutien, les
+      accepte ou les refuse et fixe la date et l'heure de la séance
+      (dans chaque élément de la liste). Le bouton « Saisir une note »
+      ouvre AddResultActivity.
+
+    Identifiants (id) à utiliser dans ManageSupportActivity :
+      - rvSupportRequests : liste des demandes de soutien
+      - btnEnterGrade     : bouton « Saisir une note »
+
+    Item de la liste : malak_item_support_request.xml
+-->
+
+<!-- Disposition verticale : titre, liste (espace restant), bouton -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_screen"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Titre de l'écran -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:text="@string/manage_support_title"
+        android:textColor="@color/text_primary"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <!-- Liste des demandes : prend toute la hauteur disponible (weight = 1) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvSupportRequests"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/malak_item_support_request" />
+
+    <!-- Bouton vers la saisie des notes -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnEnterGrade"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/btn_enter_grade"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="14dp" />
+
+</LinearLayout>

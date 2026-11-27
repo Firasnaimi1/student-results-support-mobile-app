@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ============================================================
+    Fichier     : bilal_activity_support_schedule.xml
+    Réalisé par : EL BAHRY Bilal
+    Fonctionnalité : F4 (Demande et suivi du soutien, étudiant)
+    Activité associée : SupportScheduleActivity
+    Utilisation : setContentView(R.layout.bilal_activity_support_schedule);
+    ============================================================
+    Description :
+      L'étudiant consulte l'état de ses demandes de soutien et son
+      planning (date et heure des séances). Le bouton « Mes résultats »
+      ouvre ResultsActivity.
+
+    Identifiants (id) à utiliser dans SupportScheduleActivity :
+      - rvSupportSchedule : liste des demandes et du planning
+      - btnMyResults      : bouton « Mes résultats »
+
+    Item de la liste : bilal_item_support.xml
+-->
+
+<!-- Disposition verticale : titre, liste (espace restant), bouton -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_screen"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Titre de l'écran -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:text="@string/support_schedule_title"
+        android:textColor="@color/text_primary"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <!-- Liste des demandes : prend toute la hauteur disponible (weight = 1) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvSupportSchedule"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/bilal_item_support" />
+
+    <!-- Bouton de retour vers les résultats -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnMyResults"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/btn_my_results"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="14dp" />
+
+</LinearLayout>
