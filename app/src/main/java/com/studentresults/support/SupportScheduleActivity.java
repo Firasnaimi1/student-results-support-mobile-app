@@ -24,7 +24,7 @@ public class SupportScheduleActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bilal_activity_support_schedule);
 
-        String email = getIntent().getStringExtra(LoginActivity.EXTRA_EMAIL);
+        String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
 
         RecyclerView recyclerView = findViewById(R.id.rvSupportSchedule);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -33,7 +33,7 @@ public class SupportScheduleActivity extends AppCompatActivity {
         findViewById(R.id.btnMyResults).setOnClickListener(v -> {
             Intent intent = new Intent(this, ResultsActivity.class);
             if (email != null) {
-                intent.putExtra(LoginActivity.EXTRA_EMAIL, email);
+                intent.putExtra(firas_LoginActivity.EXTRA_EMAIL, email);
             }
             startActivity(intent);
             finish();
@@ -115,3 +115,4 @@ public class SupportScheduleActivity extends AppCompatActivity {
         }
     }
 }
+
