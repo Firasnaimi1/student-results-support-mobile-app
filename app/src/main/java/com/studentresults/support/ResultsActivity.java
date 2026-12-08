@@ -23,7 +23,7 @@ public class ResultsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.sara_activity_results);
 
-        String email = getIntent().getStringExtra(LoginActivity.EXTRA_EMAIL);
+        String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
         String average = String.format(Locale.FRANCE, "%.1f", AppRepository.average());
 
         TextView tvAverage = findViewById(R.id.tvAverage);
@@ -39,7 +39,7 @@ public class ResultsActivity extends AppCompatActivity {
         findViewById(R.id.btnRequestSupport).setOnClickListener(v -> {
             Intent intent = new Intent(this, SupportRequestActivity.class);
             if (email != null) {
-                intent.putExtra(LoginActivity.EXTRA_EMAIL, email);
+                intent.putExtra(firas_LoginActivity.EXTRA_EMAIL, email);
             }
             startActivity(intent);
         });
@@ -88,3 +88,4 @@ public class ResultsActivity extends AppCompatActivity {
         }
     }
 }
+

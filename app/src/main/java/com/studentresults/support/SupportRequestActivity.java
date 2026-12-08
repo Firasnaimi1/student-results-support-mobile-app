@@ -22,7 +22,7 @@ public class SupportRequestActivity extends AppCompatActivity {
         actvSubject.setThreshold(1);
 
         EditText etRemark = findViewById(R.id.etRemark);
-        String email = getIntent().getStringExtra(LoginActivity.EXTRA_EMAIL);
+        String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
 
         findViewById(R.id.btnSendRequest).setOnClickListener(v -> {
             String subject = actvSubject.getText().toString().trim();
@@ -42,10 +42,11 @@ public class SupportRequestActivity extends AppCompatActivity {
 
             Intent intent = new Intent(this, SupportScheduleActivity.class);
             if (email != null) {
-                intent.putExtra(LoginActivity.EXTRA_EMAIL, email);
+                intent.putExtra(firas_LoginActivity.EXTRA_EMAIL, email);
             }
             startActivity(intent);
             finish();
         });
     }
 }
+
