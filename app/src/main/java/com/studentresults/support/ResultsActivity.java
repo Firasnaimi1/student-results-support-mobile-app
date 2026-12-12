@@ -71,7 +71,7 @@ public class ResultsActivity extends AppCompatActivity {
         listView.setAdapter(adapter);
 
         findViewById(R.id.btnRequestSupport).setOnClickListener(v -> {
-            Intent intent = new Intent(this, SupportRequestActivity.class);
+            Intent intent = new Intent(this, bilal_SupportRequestActivity.class);
             if (email != null) {
                 intent.putExtra(firas_LoginActivity.EXTRA_EMAIL, email);
             }

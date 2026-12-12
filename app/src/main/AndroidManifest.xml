@@ -17,8 +17,8 @@
         </activity>
         <activity android:name=".firas_RegisterActivity" android:exported="false" />
         <activity android:name=".ResultsActivity" android:exported="false" />
-        <activity android:name=".SupportRequestActivity" android:exported="false" />
-        <activity android:name=".SupportScheduleActivity" android:exported="false" />
+        <activity android:name=".bilal_SupportRequestActivity" android:exported="false" />
+        <activity android:name=".bilal_SupportScheduleActivity" android:exported="false" />
         <activity android:name=".AddResultActivity" android:exported="false" />
         <activity android:name=".ManageSupportActivity" android:exported="false" />
     </application>
