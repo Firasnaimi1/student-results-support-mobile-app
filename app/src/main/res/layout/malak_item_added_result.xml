@@ -1,19 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    ============================================================
-    Fichier     : malak_item_added_result.xml
-    Réalisé par : NAIT HADDOU Malak
-    Fonctionnalité : F3 (Saisie des notes, interface professeur)
-    Utilisé par : AddResultActivity (RecyclerView rvAddedResults)
-    ============================================================
-    Description : une ligne = une note déjà saisie par le professeur
-                  (étudiant, matière et note).
-
-    Identifiants (id) à utiliser dans l'adapter :
-      - tvStudentName : nom de l'étudiant
-      - tvSubject     : matière concernée
-      - tvGrade       : note saisie (ex. 15,5 / 20)
--->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -33,7 +18,6 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <!-- Colonne de gauche : étudiant (gras) et matière (gris) -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -56,10 +40,9 @@
                 android:layout_marginTop="2dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp"
-                tools:text="Mathématiques" />
+                tools:text="Mathematics" />
         </LinearLayout>
 
-        <!-- Note à droite -->
         <TextView
             android:id="@+id/tvGrade"
             android:layout_width="wrap_content"
@@ -67,6 +50,6 @@
             android:textColor="@color/primary"
             android:textSize="18sp"
             android:textStyle="bold"
-            tools:text="15,5 / 20" />
+            tools:text="15.5 / 20" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

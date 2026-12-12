@@ -31,6 +31,17 @@
     <string name="btn_save">Enregistrer</string>
     <string name="added_results_title">Notes saisies</string>
 
+    <string name="f3_title">Enter Grades</string>
+    <string name="f3_student">Student</string>
+    <string name="f3_subject">Subject</string>
+    <string name="f3_grade">Grade</string>
+    <string name="f3_save">Save</string>
+    <string name="f3_entered_grades">Entered Grades</string>
+    <string name="f3_error_required">This field is required</string>
+    <string name="f3_error_grade_range">The grade must be between 0 and 20</string>
+    <string name="f3_error_save">Could not save the grade</string>
+    <string name="f3_success_saved">Grade saved</string>
+
 
     <string name="manage_support_title">Demandes de soutien</string>
     <string name="hint_date">Date</string>
