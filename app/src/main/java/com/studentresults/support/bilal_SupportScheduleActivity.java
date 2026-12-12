@@ -17,18 +17,24 @@ import com.google.android.material.card.MaterialCardView;
 
 import java.util.List;
 
-public class SupportScheduleActivity extends AppCompatActivity {
+public class bilal_SupportScheduleActivity extends AppCompatActivity {
+
+    private bilal_DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bilal_activity_support_schedule);
 
+        dbHelper = new bilal_DatabaseHelper(this);
+
         String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
 
         RecyclerView recyclerView = findViewById(R.id.rvSupportSchedule);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setAdapter(new RequestAdapter(AppRepository.requests()));
+
+        List<bilal_DatabaseHelper.Demande> demandes = dbHelper.getToutesLesDemandes();
+        recyclerView.setAdapter(new DemandeAdapter(demandes));
 
         findViewById(R.id.btnMyResults).setOnClickListener(v -> {
             Intent intent = new Intent(this, ResultsActivity.class);
@@ -40,11 +46,19 @@ public class SupportScheduleActivity extends AppCompatActivity {
         });
     }
 
-    private static final class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHolder> {
-        private final List<AppRepository.SupportRequest> requests;
+    @Override
+    protected void onDestroy() {
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+        super.onDestroy();
+    }
 
-        RequestAdapter(List<AppRepository.SupportRequest> requests) {
-            this.requests = requests;
+    private static final class DemandeAdapter extends RecyclerView.Adapter<DemandeAdapter.ViewHolder> {
+        private final List<bilal_DatabaseHelper.Demande> demandes;
+
+        DemandeAdapter(List<bilal_DatabaseHelper.Demande> demandes) {
+            this.demandes = demandes;
         }
 
         @Override
@@ -56,19 +70,20 @@ public class SupportScheduleActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
-            AppRepository.SupportRequest request = requests.get(position);
-            holder.subject.setText(request.subject);
+            bilal_DatabaseHelper.Demande demande = demandes.get(position);
+            holder.subject.setText(demande.matiere);
 
             int background;
             int foreground;
             int label;
-            switch (request.status) {
-                case AppRepository.SupportRequest.ACCEPTED:
+            String statut = demande.statut == null ? bilal_DatabaseHelper.STATUT_EN_ATTENTE : demande.statut;
+            switch (statut) {
+                case bilal_DatabaseHelper.STATUT_ACCEPTEE:
                     background = R.color.success_soft;
                     foreground = R.color.success;
                     label = R.string.status_accepted;
                     break;
-                case AppRepository.SupportRequest.REFUSED:
+                case bilal_DatabaseHelper.STATUT_REFUSEE:
                     background = R.color.danger_soft;
                     foreground = R.color.danger;
                     label = R.string.status_refused;
@@ -82,21 +97,23 @@ public class SupportScheduleActivity extends AppCompatActivity {
 
             holder.statusCard.setCardBackgroundColor(
                     ContextCompat.getColor(holder.itemView.getContext(), background));
-            holder.status.setText(ContextCompat.getColor(holder.itemView.getContext(), foreground));
+            holder.status.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), foreground));
             holder.status.setText(label);
 
-            if (TextUtils.isEmpty(request.date) || TextUtils.isEmpty(request.time)) {
+            String date = demande.dateSeance;
+            String heure = demande.heureSeance;
+            if (TextUtils.isEmpty(date) || TextUtils.isEmpty(heure)) {
                 holder.dateTime.setVisibility(View.GONE);
             } else {
                 holder.dateTime.setVisibility(View.VISIBLE);
                 holder.dateTime.setText(holder.itemView.getContext()
-                        .getString(R.string.date_time_format, request.date, request.time));
+                        .getString(R.string.date_time_format, date, heure));
             }
         }
 
         @Override
         public int getItemCount() {
-            return requests.size();
+            return demandes.size();
         }
 
         static final class ViewHolder extends RecyclerView.ViewHolder {
@@ -115,4 +132,3 @@ public class SupportScheduleActivity extends AppCompatActivity {
         }
     }
 }
-
