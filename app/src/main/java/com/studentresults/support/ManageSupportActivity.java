@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -19,30 +20,63 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
 public class ManageSupportActivity extends AppCompatActivity {
 
+    private bilal_DatabaseHelper databaseHelper;
+    private RequestAdapter adapter;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.malak_activity_manage_support);
 
+        databaseHelper = new bilal_DatabaseHelper(this);
+
         RecyclerView recyclerView = findViewById(R.id.rvSupportRequests);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setAdapter(new RequestAdapter(AppRepository.requests()));
+        adapter = new RequestAdapter(new ArrayList<>(), databaseHelper);
+        recyclerView.setAdapter(adapter);
 
         findViewById(R.id.btnEnterGrade).setOnClickListener(v ->
                 startActivity(new Intent(this, AddResultActivity.class)));
     }
 
-    private static final class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHolder> {
-        private final List<AppRepository.SupportRequest> requests;
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadRequests();
+    }
 
-        RequestAdapter(List<AppRepository.SupportRequest> requests) {
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) {
+            databaseHelper.close();
+        }
+        super.onDestroy();
+    }
+
+    private void loadRequests() {
+        adapter.submit(databaseHelper.getToutesLesDemandes());
+    }
+
+    private static final class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHolder> {
+        private final List<bilal_DatabaseHelper.Demande> requests;
+        private final bilal_DatabaseHelper databaseHelper;
+
+        RequestAdapter(List<bilal_DatabaseHelper.Demande> requests, bilal_DatabaseHelper databaseHelper) {
             this.requests = requests;
+            this.databaseHelper = databaseHelper;
+        }
+
+        void submit(List<bilal_DatabaseHelper.Demande> newRequests) {
+            requests.clear();
+            requests.addAll(newRequests);
+            notifyDataSetChanged();
         }
 
         @Override
@@ -54,36 +88,71 @@ public class ManageSupportActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
-            AppRepository.SupportRequest request = requests.get(position);
-            holder.student.setText(request.student);
-            holder.subject.setText(request.subject);
-            holder.remark.setText(request.remark);
-            holder.date.setText(request.date);
-            holder.time.setText(request.time);
-
+            bilal_DatabaseHelper.Demande request = requests.get(position);
             Context context = holder.itemView.getContext();
 
-            holder.date.setOnClickListener(v -> showDatePicker(
-                    context, holder.getBindingAdapterPosition(), request));
-            holder.time.setOnClickListener(v -> showTimePicker(
-                    context, holder.getBindingAdapterPosition(), request));
+            holder.student.setText(request.etudiant);
+            holder.subject.setText(request.matiere);
+            holder.remark.setText(request.remarque);
+            holder.date.setText(request.dateSeance == null ? "" : request.dateSeance);
+            holder.time.setText(request.heureSeance == null ? "" : request.heureSeance);
+
+            holder.date.setOnClickListener(v -> {
+                int adapterPosition = holder.getBindingAdapterPosition();
+                if (adapterPosition == RecyclerView.NO_POSITION) {
+                    return;
+                }
+                showDatePicker(context, requests.get(adapterPosition), adapterPosition);
+            });
+
+            holder.time.setOnClickListener(v -> {
+                int adapterPosition = holder.getBindingAdapterPosition();
+                if (adapterPosition == RecyclerView.NO_POSITION) {
+                    return;
+                }
+                showTimePicker(context, requests.get(adapterPosition), adapterPosition);
+            });
 
             holder.accept.setOnClickListener(v -> {
-                if (TextUtils.isEmpty(request.date)) {
-                    showDatePicker(context, holder.getBindingAdapterPosition(), request);
+                int adapterPosition = holder.getBindingAdapterPosition();
+                if (adapterPosition == RecyclerView.NO_POSITION) {
                     return;
                 }
-                if (TextUtils.isEmpty(request.time)) {
-                    showTimePicker(context, holder.getBindingAdapterPosition(), request);
+                bilal_DatabaseHelper.Demande current = requests.get(adapterPosition);
+                if (TextUtils.isEmpty(current.dateSeance)) {
+                    Toast.makeText(context, R.string.error_field_required, Toast.LENGTH_SHORT).show();
                     return;
                 }
-                request.status = AppRepository.SupportRequest.ACCEPTED;
-                notifyItemChanged(holder.getBindingAdapterPosition());
+                if (TextUtils.isEmpty(current.heureSeance)) {
+                    Toast.makeText(context, R.string.error_field_required, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                databaseHelper.mettreAJourStatut(
+                        current.id,
+                        bilal_DatabaseHelper.STATUT_ACCEPTEE,
+                        current.dateSeance,
+                        current.heureSeance);
+                current.statut = bilal_DatabaseHelper.STATUT_ACCEPTEE;
+                notifyItemChanged(adapterPosition);
+                Toast.makeText(context, R.string.status_accepted, Toast.LENGTH_SHORT).show();
             });
 
             holder.refuse.setOnClickListener(v -> {
-                request.status = AppRepository.SupportRequest.REFUSED;
-                notifyItemChanged(holder.getBindingAdapterPosition());
+                int adapterPosition = holder.getBindingAdapterPosition();
+                if (adapterPosition == RecyclerView.NO_POSITION) {
+                    return;
+                }
+                bilal_DatabaseHelper.Demande current = requests.get(adapterPosition);
+                databaseHelper.mettreAJourStatut(
+                        current.id,
+                        bilal_DatabaseHelper.STATUT_REFUSEE,
+                        null,
+                        null);
+                current.statut = bilal_DatabaseHelper.STATUT_REFUSEE;
+                current.dateSeance = null;
+                current.heureSeance = null;
+                notifyItemChanged(adapterPosition);
+                Toast.makeText(context, R.string.status_refused, Toast.LENGTH_SHORT).show();
             });
         }
 
@@ -92,24 +161,18 @@ public class ManageSupportActivity extends AppCompatActivity {
             return requests.size();
         }
 
-        private void showDatePicker(Context context, int position, AppRepository.SupportRequest request) {
-            if (position == RecyclerView.NO_POSITION) {
-                return;
-            }
+        private void showDatePicker(Context context, bilal_DatabaseHelper.Demande request, int position) {
             Calendar now = Calendar.getInstance();
             new DatePickerDialog(context, (view, year, month, day) -> {
-                request.date = String.format(Locale.FRANCE, "%02d/%02d/%04d", day, month + 1, year);
+                request.dateSeance = String.format(Locale.FRANCE, "%02d/%02d/%04d", day, month + 1, year);
                 notifyItemChanged(position);
             }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show();
         }
 
-        private void showTimePicker(Context context, int position, AppRepository.SupportRequest request) {
-            if (position == RecyclerView.NO_POSITION) {
-                return;
-            }
+        private void showTimePicker(Context context, bilal_DatabaseHelper.Demande request, int position) {
             Calendar now = Calendar.getInstance();
             new TimePickerDialog(context, (view, hour, minute) -> {
-                request.time = String.format(Locale.FRANCE, "%02d:%02d", hour, minute);
+                request.heureSeance = String.format(Locale.FRANCE, "%02d:%02d", hour, minute);
                 notifyItemChanged(position);
             }, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), true).show();
         }
