@@ -16,14 +16,21 @@ public class firas_LoginActivity extends AppCompatActivity {
 
     private EditText etEmail;
     private EditText etPassword;
-    private firas_DatabaseHelper dbHelper;
+    private DataBaseHelper dbHelper;
+    private SessionManager session;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.firas_activity_login);
 
-        dbHelper = new firas_DatabaseHelper(this);
+        dbHelper = new DataBaseHelper(this);
+        session = new SessionManager(this);
+        if (session.isLoggedIn()) {
+            redirectByRole();
+            finish();
+            return;
+        }
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
 
@@ -62,9 +69,28 @@ public class firas_LoginActivity extends AppCompatActivity {
             return;
         }
 
-        Intent intent = new Intent(this, ResultsActivity.class);
-        intent.putExtra(EXTRA_EMAIL, email);
-        startActivity(intent);
+        String role = dbHelper.getRole(email);
+        if (role == null) {
+            role = DataBaseHelper.ROLE_STUDENT;
+        }
+        session.save(email, role);
+        redirectByRole();
         finish();
+    }
+
+    private void redirectByRole() {
+        Class<?> destination = session.isTeacher()
+                ? ManageSupportActivity.class : ResultsActivity.class;
+        Intent intent = new Intent(this, destination);
+        intent.putExtra(EXTRA_EMAIL, session.email());
+        startActivity(intent);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+        super.onDestroy();
     }
 }

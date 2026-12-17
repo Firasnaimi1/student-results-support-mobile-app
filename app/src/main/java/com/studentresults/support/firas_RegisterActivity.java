@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
 import android.widget.EditText;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,17 +17,19 @@ public class firas_RegisterActivity extends AppCompatActivity {
     private EditText etName;
     private EditText etEmail;
     private EditText etPassword;
-    private firas_DatabaseHelper dbHelper;
+    private RadioGroup rgRole;
+    private DataBaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.firas_activity_register);
 
-        dbHelper = new firas_DatabaseHelper(this);
+        dbHelper = new DataBaseHelper(this);
         etName = findViewById(R.id.etName);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
+        rgRole = findViewById(R.id.rgRole);
 
         MaterialButton btnRegister = findViewById(R.id.btnRegister);
         btnRegister.setOnClickListener(v -> attemptRegister());
@@ -58,7 +61,9 @@ public class firas_RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        long resultat = dbHelper.ajouterUtilisateur(name, email, password);
+        String role = rgRole.getCheckedRadioButtonId() == R.id.rbTeacher
+                ? DataBaseHelper.ROLE_TEACHER : DataBaseHelper.ROLE_STUDENT;
+        long resultat = dbHelper.ajouterUtilisateur(name, email, password, role);
         if (resultat == -1) {
             Toast.makeText(this, getString(R.string.error_register_failed), Toast.LENGTH_SHORT).show();
             return;
