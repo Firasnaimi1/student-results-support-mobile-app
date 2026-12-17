@@ -27,7 +27,7 @@ import java.util.Locale;
 
 public class ManageSupportActivity extends AppCompatActivity {
 
-    private bilal_DatabaseHelper databaseHelper;
+    private DataBaseHelper databaseHelper;
     private RequestAdapter adapter;
 
     @Override
@@ -35,7 +35,7 @@ public class ManageSupportActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.malak_activity_manage_support);
 
-        databaseHelper = new bilal_DatabaseHelper(this);
+        databaseHelper = new DataBaseHelper(this);
 
         RecyclerView recyclerView = findViewById(R.id.rvSupportRequests);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -65,15 +65,15 @@ public class ManageSupportActivity extends AppCompatActivity {
     }
 
     private static final class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHolder> {
-        private final List<bilal_DatabaseHelper.Demande> requests;
-        private final bilal_DatabaseHelper databaseHelper;
+        private final List<DataBaseHelper.Demande> requests;
+        private final DataBaseHelper databaseHelper;
 
-        RequestAdapter(List<bilal_DatabaseHelper.Demande> requests, bilal_DatabaseHelper databaseHelper) {
+        RequestAdapter(List<DataBaseHelper.Demande> requests, DataBaseHelper databaseHelper) {
             this.requests = requests;
             this.databaseHelper = databaseHelper;
         }
 
-        void submit(List<bilal_DatabaseHelper.Demande> newRequests) {
+        void submit(List<DataBaseHelper.Demande> newRequests) {
             requests.clear();
             requests.addAll(newRequests);
             notifyDataSetChanged();
@@ -88,7 +88,7 @@ public class ManageSupportActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
-            bilal_DatabaseHelper.Demande request = requests.get(position);
+            DataBaseHelper.Demande request = requests.get(position);
             Context context = holder.itemView.getContext();
 
             holder.student.setText(request.etudiant);
@@ -118,7 +118,7 @@ public class ManageSupportActivity extends AppCompatActivity {
                 if (adapterPosition == RecyclerView.NO_POSITION) {
                     return;
                 }
-                bilal_DatabaseHelper.Demande current = requests.get(adapterPosition);
+                DataBaseHelper.Demande current = requests.get(adapterPosition);
                 if (TextUtils.isEmpty(current.dateSeance)) {
                     Toast.makeText(context, R.string.error_field_required, Toast.LENGTH_SHORT).show();
                     return;
@@ -129,10 +129,10 @@ public class ManageSupportActivity extends AppCompatActivity {
                 }
                 databaseHelper.mettreAJourStatut(
                         current.id,
-                        bilal_DatabaseHelper.STATUT_ACCEPTEE,
+                        DataBaseHelper.STATUT_ACCEPTEE,
                         current.dateSeance,
                         current.heureSeance);
-                current.statut = bilal_DatabaseHelper.STATUT_ACCEPTEE;
+                current.statut = DataBaseHelper.STATUT_ACCEPTEE;
                 notifyItemChanged(adapterPosition);
                 Toast.makeText(context, R.string.status_accepted, Toast.LENGTH_SHORT).show();
             });
@@ -142,13 +142,13 @@ public class ManageSupportActivity extends AppCompatActivity {
                 if (adapterPosition == RecyclerView.NO_POSITION) {
                     return;
                 }
-                bilal_DatabaseHelper.Demande current = requests.get(adapterPosition);
+                DataBaseHelper.Demande current = requests.get(adapterPosition);
                 databaseHelper.mettreAJourStatut(
                         current.id,
-                        bilal_DatabaseHelper.STATUT_REFUSEE,
+                        DataBaseHelper.STATUT_REFUSEE,
                         null,
                         null);
-                current.statut = bilal_DatabaseHelper.STATUT_REFUSEE;
+                current.statut = DataBaseHelper.STATUT_REFUSEE;
                 current.dateSeance = null;
                 current.heureSeance = null;
                 notifyItemChanged(adapterPosition);
@@ -161,7 +161,7 @@ public class ManageSupportActivity extends AppCompatActivity {
             return requests.size();
         }
 
-        private void showDatePicker(Context context, bilal_DatabaseHelper.Demande request, int position) {
+        private void showDatePicker(Context context, DataBaseHelper.Demande request, int position) {
             Calendar now = Calendar.getInstance();
             new DatePickerDialog(context, (view, year, month, day) -> {
                 request.dateSeance = String.format(Locale.FRANCE, "%02d/%02d/%04d", day, month + 1, year);
@@ -169,7 +169,7 @@ public class ManageSupportActivity extends AppCompatActivity {
             }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show();
         }
 
-        private void showTimePicker(Context context, bilal_DatabaseHelper.Demande request, int position) {
+        private void showTimePicker(Context context, DataBaseHelper.Demande request, int position) {
             Calendar now = Calendar.getInstance();
             new TimePickerDialog(context, (view, hour, minute) -> {
                 request.heureSeance = String.format(Locale.FRANCE, "%02d:%02d", hour, minute);

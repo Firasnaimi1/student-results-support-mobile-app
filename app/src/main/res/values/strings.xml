@@ -2,11 +2,9 @@
 <resources>
     <string name="app_name">Student Results Support</string>
 
-
     <string name="hint_email">Email</string>
     <string name="hint_password">Mot de passe</string>
     <string name="hint_subject">Matière</string>
-
 
     <string name="login_title">Connexion</string>
     <string name="btn_login">Se connecter</string>
@@ -23,7 +21,6 @@
     <string name="btn_request_support">Demander du soutien</string>
 
     <string name="grade_format">%1$s / 20</string>
-
 
     <string name="add_result_title">Saisie des notes</string>
     <string name="hint_student">Étudiant</string>
@@ -42,14 +39,12 @@
     <string name="f3_error_save">Impossible d\'enregistrer la note</string>
     <string name="f3_success_saved">Note enregistrée</string>
 
-
     <string name="manage_support_title">Demandes de soutien</string>
     <string name="hint_date">Date</string>
     <string name="hint_time">Heure</string>
     <string name="btn_accept">Accepter</string>
     <string name="btn_refuse">Refuser</string>
     <string name="btn_enter_grade">Saisir une note</string>
-
 
     <string name="support_request_title">Demander du soutien</string>
     <string name="hint_remark">Remarque</string>
@@ -61,7 +56,7 @@
     <string name="status_pending">En attente</string>
     <string name="status_accepted">Acceptée</string>
     <string name="status_refused">Refusée</string>
-    <string name="date_time_format">%1$s à %2$s</string>
+    <string name="date_time_format">%1$s · %2$s</string>
 
     <string name="error_field_required">Ce champ est obligatoire</string>
     <string name="error_invalid_email">Email invalide</string>

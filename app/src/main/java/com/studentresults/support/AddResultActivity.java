@@ -21,7 +21,7 @@ import java.util.Locale;
 
 public class AddResultActivity extends AppCompatActivity {
 
-    private malak_DatabaseHelper databaseHelper;
+    private DataBaseHelper databaseHelper;
     private AddedResultAdapter adapter;
     private AutoCompleteTextView actvStudent;
     private AutoCompleteTextView actvSubject;
@@ -32,7 +32,7 @@ public class AddResultActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.malak_activity_add_result);
 
-        databaseHelper = new malak_DatabaseHelper(this);
+        databaseHelper = new DataBaseHelper(this);
 
         actvStudent = findViewById(R.id.actvStudent);
         actvStudent.setAdapter(new ArrayAdapter<>(this,
@@ -108,9 +108,9 @@ public class AddResultActivity extends AppCompatActivity {
     }
 
     private static final class AddedResultAdapter extends RecyclerView.Adapter<AddedResultAdapter.ViewHolder> {
-        private final List<malak_DatabaseHelper.Result> results = new ArrayList<>();
+        private final List<DataBaseHelper.Result> results = new ArrayList<>();
 
-        void submit(List<malak_DatabaseHelper.Result> newResults) {
+        void submit(List<DataBaseHelper.Result> newResults) {
             results.clear();
             results.addAll(newResults);
             notifyDataSetChanged();
@@ -125,7 +125,7 @@ public class AddResultActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
-            malak_DatabaseHelper.Result result = results.get(position);
+            DataBaseHelper.Result result = results.get(position);
             String value = String.format(Locale.FRANCE, "%.1f", result.grade);
             holder.student.setText(result.student);
             holder.subject.setText(result.subject);

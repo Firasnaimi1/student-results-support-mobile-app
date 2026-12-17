@@ -16,14 +16,14 @@ public class firas_LoginActivity extends AppCompatActivity {
 
     private EditText etEmail;
     private EditText etPassword;
-    private firas_DatabaseHelper dbHelper;
+    private DataBaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.firas_activity_login);
 
-        dbHelper = new firas_DatabaseHelper(this);
+        dbHelper = new DataBaseHelper(this);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
 

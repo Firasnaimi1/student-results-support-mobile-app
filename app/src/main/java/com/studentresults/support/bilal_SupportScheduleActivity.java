@@ -19,21 +19,21 @@ import java.util.List;
 
 public class bilal_SupportScheduleActivity extends AppCompatActivity {
 
-    private bilal_DatabaseHelper dbHelper;
+    private DataBaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bilal_activity_support_schedule);
 
-        dbHelper = new bilal_DatabaseHelper(this);
+        dbHelper = new DataBaseHelper(this);
 
         String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
 
         RecyclerView recyclerView = findViewById(R.id.rvSupportSchedule);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        List<bilal_DatabaseHelper.Demande> demandes = dbHelper.getToutesLesDemandes();
+        List<DataBaseHelper.Demande> demandes = dbHelper.getToutesLesDemandes();
         recyclerView.setAdapter(new DemandeAdapter(demandes));
 
         findViewById(R.id.btnMyResults).setOnClickListener(v -> {
@@ -55,9 +55,9 @@ public class bilal_SupportScheduleActivity extends AppCompatActivity {
     }
 
     private static final class DemandeAdapter extends RecyclerView.Adapter<DemandeAdapter.ViewHolder> {
-        private final List<bilal_DatabaseHelper.Demande> demandes;
+        private final List<DataBaseHelper.Demande> demandes;
 
-        DemandeAdapter(List<bilal_DatabaseHelper.Demande> demandes) {
+        DemandeAdapter(List<DataBaseHelper.Demande> demandes) {
             this.demandes = demandes;
         }
 
@@ -70,20 +70,20 @@ public class bilal_SupportScheduleActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
-            bilal_DatabaseHelper.Demande demande = demandes.get(position);
+            DataBaseHelper.Demande demande = demandes.get(position);
             holder.subject.setText(demande.matiere);
 
             int background;
             int foreground;
             int label;
-            String statut = demande.statut == null ? bilal_DatabaseHelper.STATUT_EN_ATTENTE : demande.statut;
+            String statut = demande.statut == null ? DataBaseHelper.STATUT_EN_ATTENTE : demande.statut;
             switch (statut) {
-                case bilal_DatabaseHelper.STATUT_ACCEPTEE:
+                case DataBaseHelper.STATUT_ACCEPTEE:
                     background = R.color.success_soft;
                     foreground = R.color.success;
                     label = R.string.status_accepted;
                     break;
-                case bilal_DatabaseHelper.STATUT_REFUSEE:
+                case DataBaseHelper.STATUT_REFUSEE:
                     background = R.color.danger_soft;
                     foreground = R.color.danger;
                     label = R.string.status_refused;

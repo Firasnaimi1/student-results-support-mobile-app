@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class bilal_SupportRequestActivity extends AppCompatActivity {
 
-    private bilal_DatabaseHelper dbHelper;
+    private DataBaseHelper dbHelper;
     private AutoCompleteTextView actvSubject;
     private EditText etRemark;
     private String email;
@@ -22,7 +22,7 @@ public class bilal_SupportRequestActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bilal_activity_support_request);
 
-        dbHelper = new bilal_DatabaseHelper(this);
+        dbHelper = new DataBaseHelper(this);
 
         actvSubject = findViewById(R.id.actvSubject);
         actvSubject.setAdapter(new ArrayAdapter<>(this,

@@ -16,7 +16,7 @@ import java.util.Locale;
 
 public class ResultsActivity extends AppCompatActivity {
 
-    private sara_DatabaseHelper databaseHelper;
+    private DataBaseHelper databaseHelper;
     private Cursor resultsCursor;
     private SimpleCursorAdapter adapter;
 
@@ -27,7 +27,7 @@ public class ResultsActivity extends AppCompatActivity {
 
         String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
 
-        databaseHelper = new sara_DatabaseHelper(this);
+        databaseHelper = new DataBaseHelper(this);
 
         double average = databaseHelper.moyenneGenerale();
         String averageText = String.format(Locale.FRANCE, "%.1f", average);
@@ -38,7 +38,7 @@ public class ResultsActivity extends AppCompatActivity {
         progress.setProgress((int) Math.round(average * 5));
 
         resultsCursor = databaseHelper.listeResultats();
-        String[] from = {sara_DatabaseHelper.COL_MATIERE, sara_DatabaseHelper.COL_NOTE};
+        String[] from = {DataBaseHelper.COL_MATIERE, DataBaseHelper.COL_NOTE};
         int[] to = {R.id.tvSubject, R.id.tvGrade};
 
         adapter = new SimpleCursorAdapter(this, R.layout.sara_item_result,
@@ -47,7 +47,7 @@ public class ResultsActivity extends AppCompatActivity {
         adapter.setViewBinder(new SimpleCursorAdapter.ViewBinder() {
             @Override
             public boolean setViewValue(View view, Cursor cursor, int columnIndex) {
-                if (columnIndex != cursor.getColumnIndexOrThrow(sara_DatabaseHelper.COL_NOTE)) {
+                if (columnIndex != cursor.getColumnIndexOrThrow(DataBaseHelper.COL_NOTE)) {
                     return false;
                 }
                 double note = cursor.getDouble(columnIndex);
