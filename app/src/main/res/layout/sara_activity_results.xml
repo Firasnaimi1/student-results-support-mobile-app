@@ -12,14 +12,16 @@
       académique et ses notes par matière (liste).
       Le bouton « Demander du soutien » ouvre SupportRequestActivity.
 
-    Identifiants (id) à utiliser dans ResultsActivity :
+    Identifiants (id) utilisés dans ResultsActivity :
       - tvAverage         : moyenne générale (ex. 14,5 / 20)
       - progressAcademic  : barre de progression académique
-      - rvResults         : liste des notes par matière
+      - lvResults         : liste des notes (ListView + SimpleCursorAdapter)
+      - progressLoading   : ProgressBar de chargement (Thread séparé)
       - btnRequestSupport : bouton « Demander du soutien »
 
     Item de la liste : sara_item_result.xml
-    (nécessite la dépendance androidx.recyclerview)
+    La liste est alimentée par un SimpleCursorAdapter (Cursor SQLite,
+    colonne "_id" obligatoire).
 -->
 
 <!-- Disposition verticale : en-tête, liste (qui prend la place restante), bouton -->
@@ -93,7 +95,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:max="100"
-                android:progress="72"
+                android:progress="0"
                 app:indicatorColor="@color/primary"
                 app:trackColor="@color/stroke"
                 app:trackCornerRadius="8dp"
@@ -112,16 +114,33 @@
         android:textSize="18sp"
         android:textStyle="bold" />
 
-    <!-- Liste des notes : prend toute la hauteur disponible (weight = 1) -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvResults"
+    <!-- Zone liste : ListView + ProgressBar superposée pendant le chargement -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:listitem="@layout/sara_item_result" />
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/lvResults"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:paddingBottom="8dp"
+            android:visibility="invisible"
+            tools:listitem="@layout/sara_item_result" />
+
+        <ProgressBar
+            android:id="@+id/progressLoading"
+            style="?android:attr/progressBarStyleLarge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/primary"
+            android:visibility="visible"
+            tools:visibility="visible" />
+    </FrameLayout>
 
     <!-- Bouton vers la demande de soutien -->
     <com.google.android.material.button.MaterialButton

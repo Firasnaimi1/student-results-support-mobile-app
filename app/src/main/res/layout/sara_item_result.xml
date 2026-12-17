@@ -4,14 +4,16 @@
     Fichier     : sara_item_result.xml
     Réalisé par : ANDOF Sara
     Fonctionnalité : F2 (Consultation des résultats scolaires)
-    Utilisé par : ResultsActivity (RecyclerView rvResults)
+    Utilisé par : ResultsActivity (ListView lvResults + SimpleCursorAdapter)
     ============================================================
     Description : une ligne de la liste = une matière avec sa note.
 
-    Identifiants (id) à utiliser dans l'adapter :
-      - tvSubject  : nom de la matière
-      - tvGrade    : note obtenue (ex. 15,5 / 20)
-      - pbGrade    : barre représentant la note (0 à 20)
+    Colonnes SQLite mappées par SimpleCursorAdapter :
+      - matiere -> tvSubject : nom de la matière
+      - note    -> tvGrade   : note obtenue (ex. 15,5 / 20), formatée
+                               dans le ViewBinder
+      - pbGrade : barre représentant la note (0 à 20), mise à jour
+                  depuis le ViewBinder
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
