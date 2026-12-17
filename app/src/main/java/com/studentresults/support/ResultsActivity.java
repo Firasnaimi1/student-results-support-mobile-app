@@ -18,9 +18,7 @@ import java.util.Locale;
 
 public class ResultsActivity extends AppCompatActivity {
 
-    /** Clé de navigation (fiche de conception): identifiant de l'étudiant. */
     public static final String EXTRA_STUDENT_ID = "student_id";
-    /** Clé de navigation (fiche de conception): matière choisie pour la demande de soutien. */
     public static final String EXTRA_SUBJECT = "matiere";
 
     private DataBaseHelper databaseHelper;
@@ -39,7 +37,6 @@ public class ResultsActivity extends AppCompatActivity {
             return;
         }
 
-        // Identifiant étudiant: extra "student_id" (fiche) > extra email > session.
         String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
         if (TextUtils.isEmpty(email)) {
             email = session.email();
