@@ -17,6 +17,7 @@ import java.util.Locale;
 public class ResultsActivity extends AppCompatActivity {
 
     private DataBaseHelper databaseHelper;
+    private SessionManager session;
     private Cursor resultsCursor;
     private SimpleCursorAdapter adapter;
 
@@ -25,11 +26,15 @@ public class ResultsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.sara_activity_results);
 
-        String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
+        session = new SessionManager(this);
+        if (!session.guard(this, false)) {
+            return;
+        }
+        String email = session.email();
 
         databaseHelper = new DataBaseHelper(this);
 
-        double average = databaseHelper.moyenneGenerale();
+        double average = databaseHelper.moyenneGenerale(email);
         String averageText = String.format(Locale.FRANCE, "%.1f", average);
         TextView tvAverage = findViewById(R.id.tvAverage);
         tvAverage.setText(getString(R.string.grade_format, averageText));
@@ -37,7 +42,7 @@ public class ResultsActivity extends AppCompatActivity {
         LinearProgressIndicator progress = findViewById(R.id.progressAcademic);
         progress.setProgress((int) Math.round(average * 5));
 
-        resultsCursor = databaseHelper.listeResultats();
+        resultsCursor = databaseHelper.listeResultats(email);
         String[] from = {DataBaseHelper.COL_MATIERE, DataBaseHelper.COL_NOTE};
         int[] to = {R.id.tvSubject, R.id.tvGrade};
 
@@ -77,6 +82,16 @@ public class ResultsActivity extends AppCompatActivity {
             }
             startActivity(intent);
         });
+
+        findViewById(R.id.btnMySchedule).setOnClickListener(v -> {
+            Intent intent = new Intent(this, bilal_SupportScheduleActivity.class);
+            if (email != null) {
+                intent.putExtra(firas_LoginActivity.EXTRA_EMAIL, email);
+            }
+            startActivity(intent);
+        });
+
+        findViewById(R.id.btnLogout).setOnClickListener(v -> session.logout(this));
     }
 
     @Override

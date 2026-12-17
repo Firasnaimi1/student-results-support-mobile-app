@@ -20,21 +20,32 @@ import java.util.List;
 public class bilal_SupportScheduleActivity extends AppCompatActivity {
 
     private DataBaseHelper dbHelper;
+    private SessionManager session;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bilal_activity_support_schedule);
 
+        session = new SessionManager(this);
+        if (!session.guard(this, false)) {
+            return;
+        }
+
         dbHelper = new DataBaseHelper(this);
 
-        String email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
+        String email = session.email();
 
         RecyclerView recyclerView = findViewById(R.id.rvSupportSchedule);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        List<DataBaseHelper.Demande> demandes = dbHelper.getToutesLesDemandes();
+        List<DataBaseHelper.Demande> demandes = dbHelper.getDemandesParEtudiant(email);
         recyclerView.setAdapter(new DemandeAdapter(demandes));
+
+        findViewById(R.id.btnNewRequest).setOnClickListener(v -> {
+            startActivity(new Intent(this, bilal_SupportRequestActivity.class));
+            finish();
+        });
 
         findViewById(R.id.btnMyResults).setOnClickListener(v -> {
             Intent intent = new Intent(this, ResultsActivity.class);
@@ -44,6 +55,8 @@ public class bilal_SupportScheduleActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+
+        findViewById(R.id.btnLogout).setOnClickListener(v -> session.logout(this));
     }
 
     @Override

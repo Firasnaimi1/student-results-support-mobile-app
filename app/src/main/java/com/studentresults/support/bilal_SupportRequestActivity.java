@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class bilal_SupportRequestActivity extends AppCompatActivity {
 
     private DataBaseHelper dbHelper;
+    private SessionManager session;
     private AutoCompleteTextView actvSubject;
     private EditText etRemark;
     private String email;
@@ -22,6 +23,11 @@ public class bilal_SupportRequestActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.bilal_activity_support_request);
 
+        session = new SessionManager(this);
+        if (!session.guard(this, false)) {
+            return;
+        }
+
         dbHelper = new DataBaseHelper(this);
 
         actvSubject = findViewById(R.id.actvSubject);
@@ -30,9 +36,14 @@ public class bilal_SupportRequestActivity extends AppCompatActivity {
         actvSubject.setThreshold(1);
 
         etRemark = findViewById(R.id.etRemark);
-        email = getIntent().getStringExtra(firas_LoginActivity.EXTRA_EMAIL);
+        email = session.email();
 
         findViewById(R.id.btnSendRequest).setOnClickListener(v -> envoyerDemande());
+        findViewById(R.id.btnMySchedule).setOnClickListener(v -> {
+            startActivity(new Intent(this, bilal_SupportScheduleActivity.class));
+            finish();
+        });
+        findViewById(R.id.btnLogout).setOnClickListener(v -> session.logout(this));
     }
 
     private void envoyerDemande() {

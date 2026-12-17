@@ -1,5 +1,6 @@
 package com.studentresults.support;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -22,7 +23,11 @@ import java.util.Locale;
 public class AddResultActivity extends AppCompatActivity {
 
     private DataBaseHelper databaseHelper;
+    private SessionManager session;
     private AddedResultAdapter adapter;
+    private final List<DataBaseHelper.Utilisateur> students = new ArrayList<>();
+    private final List<String> studentLabels = new ArrayList<>();
+    private ArrayAdapter<String> studentAdapter;
     private AutoCompleteTextView actvStudent;
     private AutoCompleteTextView actvSubject;
     private EditText etGrade;
@@ -32,12 +37,19 @@ public class AddResultActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.malak_activity_add_result);
 
+        session = new SessionManager(this);
+        if (!session.guard(this, true)) {
+            return;
+        }
+
         databaseHelper = new DataBaseHelper(this);
 
         actvStudent = findViewById(R.id.actvStudent);
-        actvStudent.setAdapter(new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, AppRepository.STUDENTS));
+        studentAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, studentLabels);
+        actvStudent.setAdapter(studentAdapter);
         actvStudent.setThreshold(1);
+        loadStudents();
 
         actvSubject = findViewById(R.id.actvSubject);
         actvSubject.setAdapter(new ArrayAdapter<>(this,
@@ -53,6 +65,21 @@ public class AddResultActivity extends AppCompatActivity {
         refreshResults();
 
         findViewById(R.id.btnSave).setOnClickListener(v -> saveResult());
+        findViewById(R.id.btnBackToRequests).setOnClickListener(v -> {
+            startActivity(new Intent(this, ManageSupportActivity.class));
+            finish();
+        });
+        findViewById(R.id.btnLogout).setOnClickListener(v -> session.logout(this));
+    }
+
+    private void loadStudents() {
+        students.clear();
+        studentLabels.clear();
+        for (DataBaseHelper.Utilisateur utilisateur : databaseHelper.getEtudiants()) {
+            students.add(utilisateur);
+            studentLabels.add(utilisateur.nom + " (" + utilisateur.email + ")");
+        }
+        studentAdapter.notifyDataSetChanged();
     }
 
     private void saveResult() {
@@ -62,6 +89,11 @@ public class AddResultActivity extends AppCompatActivity {
 
         if (TextUtils.isEmpty(student)) {
             actvStudent.setError(getString(R.string.f3_error_required));
+            return;
+        }
+        int studentIndex = studentLabels.indexOf(student);
+        if (studentIndex < 0) {
+            actvStudent.setError(getString(R.string.error_unknown_student));
             return;
         }
         if (TextUtils.isEmpty(subject)) {
@@ -85,7 +117,8 @@ public class AddResultActivity extends AppCompatActivity {
             return;
         }
 
-        long id = databaseHelper.addResult(student, subject, value);
+        DataBaseHelper.Utilisateur utilisateur = students.get(studentIndex);
+        long id = databaseHelper.ajouterResultat(utilisateur.nom, subject, value, utilisateur.email);
         if (id == -1) {
             Toast.makeText(this, getString(R.string.f3_error_save), Toast.LENGTH_SHORT).show();
             return;

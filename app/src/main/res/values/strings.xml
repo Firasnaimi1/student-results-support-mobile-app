@@ -5,6 +5,16 @@
     <string name="hint_email">Email</string>
     <string name="hint_password">Mot de passe</string>
     <string name="hint_subject">Matière</string>
+    <string name="hint_role">Rôle</string>
+    <string name="role_student">Étudiant</string>
+    <string name="role_teacher">Enseignant</string>
+    <string name="btn_logout">Déconnexion</string>
+    <string name="btn_my_schedule">Mon planning</string>
+    <string name="btn_new_request">Nouvelle demande</string>
+    <string name="btn_back_to_requests">Retour aux demandes</string>
+    <string name="demo_teacher_hint">Compte enseignant démo : prof@demo.com / prof123</string>
+    <string name="demo_student_hint">Compte étudiant démo : amine@demo.com / amine123</string>
+    <string name="error_unknown_student">Choisis un étudiant inscrit</string>
 
     <string name="login_title">Connexion</string>
     <string name="btn_login">Se connecter</string>

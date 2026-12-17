@@ -1,4 +1,4 @@
-﻿package com.studentresults.support;
+package com.studentresults.support;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -6,7 +6,7 @@ import java.util.List;
 
 final class AppRepository {
     static final String[] SUBJECTS = {
-            "MathÃ©matiques", "FranÃ§ais", "Physique-Chimie", "Histoire-GÃ©ographie", "Anglais"
+            "Mathématiques", "Français", "Physique-Chimie", "Histoire-Géographie", "Anglais"
     };
 
     static final String[] STUDENTS = {
@@ -14,14 +14,14 @@ final class AppRepository {
     };
 
     private static final List<Grade> GRADES = new ArrayList<>(Arrays.asList(
-            new Grade("Amine Benali", "MathÃ©matiques", 15.5),
-            new Grade("Amine Benali", "FranÃ§ais", 13.0),
+            new Grade("Amine Benali", "Mathématiques", 15.5),
+            new Grade("Amine Benali", "Français", 13.0),
             new Grade("Amine Benali", "Physique-Chimie", 14.5)
     ));
 
     private static final List<SupportRequest> REQUESTS = new ArrayList<>(Arrays.asList(
-            new SupportRequest("Amine Benali", "MathÃ©matiques", "J'ai du mal avec les intÃ©grales."),
-            new SupportRequest("Sofia Amrani", "Anglais", "Je souhaite rÃ©viser la grammaire.")
+            new SupportRequest("Amine Benali", "Mathématiques", "J'ai du mal avec les intégrales."),
+            new SupportRequest("Sofia Amrani", "Anglais", "Je souhaite réviser la grammaire.")
     ));
 
     private AppRepository() {

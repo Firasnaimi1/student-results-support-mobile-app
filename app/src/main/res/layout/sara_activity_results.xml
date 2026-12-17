@@ -114,5 +114,24 @@
         app:backgroundTint="@color/primary"
         app:cornerRadius="14dp" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnMySchedule"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/btn_my_schedule"
+        android:textAllCaps="false"
+        app:strokeColor="@color/primary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnLogout"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/btn_logout"
+        android:textAllCaps="false" />
+
 </LinearLayout>
 

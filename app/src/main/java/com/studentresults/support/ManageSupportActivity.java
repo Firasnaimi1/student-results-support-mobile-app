@@ -14,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -28,12 +29,18 @@ import java.util.Locale;
 public class ManageSupportActivity extends AppCompatActivity {
 
     private DataBaseHelper databaseHelper;
+    private SessionManager session;
     private RequestAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.malak_activity_manage_support);
+
+        session = new SessionManager(this);
+        if (!session.guard(this, true)) {
+            return;
+        }
 
         databaseHelper = new DataBaseHelper(this);
 
@@ -44,6 +51,8 @@ public class ManageSupportActivity extends AppCompatActivity {
 
         findViewById(R.id.btnEnterGrade).setOnClickListener(v ->
                 startActivity(new Intent(this, AddResultActivity.class)));
+
+        findViewById(R.id.btnLogout).setOnClickListener(v -> session.logout(this));
     }
 
     @Override
@@ -96,6 +105,33 @@ public class ManageSupportActivity extends AppCompatActivity {
             holder.remark.setText(request.remarque);
             holder.date.setText(request.dateSeance == null ? "" : request.dateSeance);
             holder.time.setText(request.heureSeance == null ? "" : request.heureSeance);
+
+            String statut = request.statut == null ? DataBaseHelper.STATUT_EN_ATTENTE : request.statut;
+            boolean enAttente = DataBaseHelper.STATUT_EN_ATTENTE.equals(statut);
+            int label;
+            int color;
+            if (DataBaseHelper.STATUT_ACCEPTEE.equals(statut)) {
+                label = R.string.status_accepted;
+                color = R.color.success;
+            } else if (DataBaseHelper.STATUT_REFUSEE.equals(statut)) {
+                label = R.string.status_refused;
+                color = R.color.danger;
+            } else {
+                label = R.string.status_pending;
+                color = R.color.warning_text;
+            }
+            holder.status.setText(label);
+            holder.status.setTextColor(ContextCompat.getColor(context, color));
+
+            holder.accept.setVisibility(enAttente ? View.VISIBLE : View.GONE);
+            holder.refuse.setVisibility(enAttente ? View.VISIBLE : View.GONE);
+            holder.date.setOnClickListener(null);
+            holder.time.setOnClickListener(null);
+            holder.accept.setOnClickListener(null);
+            holder.refuse.setOnClickListener(null);
+            if (!enAttente) {
+                return;
+            }
 
             holder.date.setOnClickListener(v -> {
                 int adapterPosition = holder.getBindingAdapterPosition();
@@ -181,6 +217,7 @@ public class ManageSupportActivity extends AppCompatActivity {
             final TextView student;
             final TextView subject;
             final TextView remark;
+            final TextView status;
             final EditText date;
             final EditText time;
             final MaterialButton accept;
@@ -191,6 +228,7 @@ public class ManageSupportActivity extends AppCompatActivity {
                 student = itemView.findViewById(R.id.tvStudentName);
                 subject = itemView.findViewById(R.id.tvSubject);
                 remark = itemView.findViewById(R.id.tvRemark);
+                status = itemView.findViewById(R.id.tvStatus);
                 date = (TextInputEditText) itemView.findViewById(R.id.etDate);
                 time = (TextInputEditText) itemView.findViewById(R.id.etTime);
                 accept = itemView.findViewById(R.id.btnAccept);

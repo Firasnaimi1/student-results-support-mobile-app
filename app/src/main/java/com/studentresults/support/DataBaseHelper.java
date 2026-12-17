@@ -12,19 +12,29 @@ import java.util.List;
 public class DataBaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "student_support.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 3;
 
     public static final String TABLE_UTILISATEUR = "utilisateur";
     public static final String COL_USER_ID = "id";
     public static final String COL_NOM = "nom";
     public static final String COL_EMAIL = "email";
     public static final String COL_MOT_DE_PASSE = "mot_de_passe";
+    public static final String COL_ROLE = "role";
+
+    public static final String ROLE_STUDENT = "student";
+    public static final String ROLE_TEACHER = "teacher";
+    public static final String DEMO_TEACHER_EMAIL = "prof@demo.com";
+    public static final String DEMO_TEACHER_PASSWORD = "prof123";
+    public static final String DEMO_STUDENT_NAME = "Amine Benali";
+    public static final String DEMO_STUDENT_EMAIL = "amine@demo.com";
+    public static final String DEMO_STUDENT_PASSWORD = "amine123";
 
     public static final String TABLE_RESULTAT = "resultat";
     public static final String COL_RESULT_ID = "id";
     public static final String COL_ETUDIANT = "etudiant";
     public static final String COL_MATIERE = "matiere";
     public static final String COL_NOTE = "note";
+    public static final String COL_RESULT_EMAIL = "email_utilisateur";
     public static final String COL_ID_ALIAS = "_id";
 
     public static final String TABLE_DEMANDE = "demande_soutien";
@@ -50,13 +60,15 @@ public class DataBaseHelper extends SQLiteOpenHelper {
                 + COL_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_NOM + " TEXT NOT NULL, "
                 + COL_EMAIL + " TEXT NOT NULL UNIQUE, "
-                + COL_MOT_DE_PASSE + " TEXT NOT NULL)");
+                + COL_MOT_DE_PASSE + " TEXT NOT NULL, "
+                + COL_ROLE + " TEXT NOT NULL DEFAULT '" + ROLE_STUDENT + "')");
 
         db.execSQL("CREATE TABLE " + TABLE_RESULTAT + " ("
                 + COL_RESULT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_ETUDIANT + " TEXT NOT NULL, "
                 + COL_MATIERE + " TEXT NOT NULL, "
-                + COL_NOTE + " REAL NOT NULL)");
+                + COL_NOTE + " REAL NOT NULL, "
+                + COL_RESULT_EMAIL + " TEXT)");
 
         db.execSQL("CREATE TABLE " + TABLE_DEMANDE + " ("
                 + COL_DEMANDE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -72,25 +84,79 @@ public class DataBaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_UTILISATEUR);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_RESULTAT);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_DEMANDE);
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLE_UTILISATEUR + " ADD COLUMN "
+                    + COL_ROLE + " TEXT NOT NULL DEFAULT '" + ROLE_STUDENT + "'");
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + TABLE_RESULTAT + " ADD COLUMN "
+                    + COL_RESULT_EMAIL + " TEXT");
+            db.execSQL("UPDATE " + TABLE_RESULTAT + " SET " + COL_RESULT_EMAIL + " = ? WHERE "
+                    + COL_ETUDIANT + " = ?",
+                    new Object[]{DEMO_STUDENT_EMAIL, DEMO_STUDENT_NAME});
+            db.execSQL("UPDATE " + TABLE_RESULTAT + " SET " + COL_RESULT_EMAIL + " = '' WHERE "
+                    + COL_RESULT_EMAIL + " IS NULL");
+        }
+        seedDemoUsers(db);
     }
 
     private void seedDemoData(SQLiteDatabase db) {
-        insertResult(db, "Amine Benali", "Mathématiques", 15.5);
-        insertResult(db, "Amine Benali", "Français", 13.0);
-        insertResult(db, "Amine Benali", "Physique-Chimie", 14.5);
+        insertResult(db, DEMO_STUDENT_NAME, "Mathématiques", 15.5, DEMO_STUDENT_EMAIL);
+        insertResult(db, DEMO_STUDENT_NAME, "Français", 13.0, DEMO_STUDENT_EMAIL);
+        insertResult(db, DEMO_STUDENT_NAME, "Physique-Chimie", 14.5, DEMO_STUDENT_EMAIL);
+        seedDemoUsers(db);
     }
 
-    public long ajouterUtilisateur(String nom, String email, String motDePasse) {
+    private void seedDemoUsers(SQLiteDatabase db) {
+        seedDemoUser(db, "Enseignant Demo", DEMO_TEACHER_EMAIL,
+                DEMO_TEACHER_PASSWORD, ROLE_TEACHER);
+        seedDemoUser(db, DEMO_STUDENT_NAME, DEMO_STUDENT_EMAIL,
+                DEMO_STUDENT_PASSWORD, ROLE_STUDENT);
+    }
+
+    private void seedDemoUser(SQLiteDatabase db, String nom, String email,
+                              String motDePasse, String role) {
+        Cursor cursor = db.query(TABLE_UTILISATEUR,
+                new String[]{COL_USER_ID},
+                COL_EMAIL + " = ?",
+                new String[]{email},
+                null, null, null);
+        boolean exists = cursor.moveToFirst();
+        cursor.close();
+        if (exists) {
+            return;
+        }
+        ContentValues values = new ContentValues();
+        values.put(COL_NOM, nom);
+        values.put(COL_EMAIL, email);
+        values.put(COL_MOT_DE_PASSE, motDePasse);
+        values.put(COL_ROLE, role);
+        db.insert(TABLE_UTILISATEUR, null, values);
+    }
+
+    public long ajouterUtilisateur(String nom, String email, String motDePasse, String role) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_NOM, nom);
         values.put(COL_EMAIL, email);
         values.put(COL_MOT_DE_PASSE, motDePasse);
+        values.put(COL_ROLE, role);
         return db.insert(TABLE_UTILISATEUR, null, values);
+    }
+
+    public String getRole(String email) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(TABLE_UTILISATEUR,
+                new String[]{COL_ROLE},
+                COL_EMAIL + " = ?",
+                new String[]{email},
+                null, null, null);
+        String role = null;
+        if (cursor.moveToFirst()) {
+            role = cursor.getString(cursor.getColumnIndexOrThrow(COL_ROLE));
+        }
+        cursor.close();
+        return role;
     }
 
     public boolean verifierUtilisateur(String email, String motDePasse) {
@@ -114,31 +180,44 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return existe;
     }
 
-    public long ajouterResultat(String etudiant, String matiere, double note) {
+    public long ajouterResultat(String etudiant, String matiere, double note,
+                                String emailUtilisateur) {
         SQLiteDatabase db = getWritableDatabase();
-        return insertResult(db, etudiant, matiere, note);
+        return insertResult(db, etudiant, matiere, note, emailUtilisateur);
     }
 
-    private long insertResult(SQLiteDatabase db, String etudiant, String matiere, double note) {
+    private long insertResult(SQLiteDatabase db, String etudiant, String matiere, double note,
+                              String emailUtilisateur) {
         ContentValues values = new ContentValues();
         values.put(COL_ETUDIANT, etudiant);
         values.put(COL_MATIERE, matiere);
         values.put(COL_NOTE, note);
+        values.put(COL_RESULT_EMAIL, emailUtilisateur);
         return db.insert(TABLE_RESULTAT, null, values);
     }
 
     public Cursor listeResultats() {
+        return listeResultats(null);
+    }
+
+    public Cursor listeResultats(String emailUtilisateur) {
         SQLiteDatabase db = getReadableDatabase();
+        String where = emailUtilisateur == null ? null : COL_RESULT_EMAIL + " = ?";
+        String[] args = emailUtilisateur == null ? null : new String[]{emailUtilisateur};
         return db.query(
                 TABLE_RESULTAT,
                 new String[]{COL_RESULT_ID + " AS " + COL_ID_ALIAS, COL_ETUDIANT, COL_MATIERE, COL_NOTE},
-                null, null, null, null,
+                where, args, null, null,
                 COL_RESULT_ID + " ASC");
     }
 
     public List<Result> getResults() {
+        return getResults(null);
+    }
+
+    public List<Result> getResults(String emailUtilisateur) {
         List<Result> results = new ArrayList<>();
-        Cursor cursor = listeResultats();
+        Cursor cursor = listeResultats(emailUtilisateur);
         int idIndex = cursor.getColumnIndexOrThrow(COL_ID_ALIAS);
         int studentIndex = cursor.getColumnIndexOrThrow(COL_ETUDIANT);
         int subjectIndex = cursor.getColumnIndexOrThrow(COL_MATIERE);
@@ -155,9 +234,13 @@ public class DataBaseHelper extends SQLiteOpenHelper {
     }
 
     public double moyenneGenerale() {
+        return moyenneGenerale(null);
+    }
+
+    public double moyenneGenerale(String emailUtilisateur) {
         double total = 0;
         int nombre = 0;
-        Cursor cursor = listeResultats();
+        Cursor cursor = listeResultats(emailUtilisateur);
         int noteIndex = cursor.getColumnIndexOrThrow(COL_NOTE);
         while (cursor.moveToNext()) {
             total += cursor.getDouble(noteIndex);
@@ -165,6 +248,30 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         }
         cursor.close();
         return nombre == 0 ? 0 : total / nombre;
+    }
+
+    public List<Utilisateur> getEtudiants() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(TABLE_UTILISATEUR,
+                new String[]{COL_USER_ID, COL_NOM, COL_EMAIL},
+                COL_ROLE + " = ?",
+                new String[]{ROLE_STUDENT}, null, null, COL_NOM + " ASC");
+        List<Utilisateur> utilisateurs = new ArrayList<>();
+        while (cursor.moveToNext()) {
+            Utilisateur utilisateur = new Utilisateur();
+            utilisateur.id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_USER_ID));
+            utilisateur.nom = cursor.getString(cursor.getColumnIndexOrThrow(COL_NOM));
+            utilisateur.email = cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL));
+            utilisateurs.add(utilisateur);
+        }
+        cursor.close();
+        return utilisateurs;
+    }
+
+    public static class Utilisateur {
+        public long id;
+        public String nom;
+        public String email;
     }
 
     public long ajouterDemande(String etudiant, String matiere, String remarque) {
@@ -179,10 +286,22 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return db.insert(TABLE_DEMANDE, null, values);
     }
 
+    public List<Demande> getDemandesParEtudiant(String etudiant) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(TABLE_DEMANDE, null,
+                COL_DEMANDE_ETUDIANT + " = ?",
+                new String[]{etudiant}, null, null, COL_DEMANDE_ID + " DESC");
+        return lireDemandes(cursor);
+    }
+
     public List<Demande> getToutesLesDemandes() {
-        List<Demande> demandes = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.query(TABLE_DEMANDE, null, null, null, null, null, COL_DEMANDE_ID + " DESC");
+        return lireDemandes(cursor);
+    }
+
+    private List<Demande> lireDemandes(Cursor cursor) {
+        List<Demande> demandes = new ArrayList<>();
         while (cursor.moveToNext()) {
             Demande d = new Demande();
             d.id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_DEMANDE_ID));
